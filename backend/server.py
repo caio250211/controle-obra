@@ -18,6 +18,11 @@ load_dotenv(ROOT_DIR / '.env')
 # MongoDB connection
 from lib.db import client, db, ensure_indexes
 
+try:  # launched as `backend.server` (the default)
+    from backend.clerk_auth import clerk_router, require_user
+except ModuleNotFoundError:  # launched from inside backend/ as `server`
+    from clerk_auth import clerk_router, require_user
+
 
 # Startup runs before the yield, shutdown after it. Add your own setup/teardown here.
 @asynccontextmanager
@@ -63,8 +68,14 @@ async def get_status_checks():
     status_checks = await db.status_checks.find().to_list(1000)
     return [StatusCheck(**status_check) for status_check in status_checks]
 
+# Rotas do domínio da obra (lançamentos, funcionários, resumo) — todas atrás do login
+from routers.obra import router as obra_router
+
+api_router.include_router(obra_router)
+
 # Include the router in the main app
 app.include_router(api_router)
+app.include_router(clerk_router)  # /api/clerk/config e /api/__clerk/*
 
 app.add_middleware(
     CORSMiddleware,

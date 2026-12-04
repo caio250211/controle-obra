@@ -18,11 +18,24 @@ export class ApiError extends Error {
 
 type JsonBody = unknown;
 
+type TokenGetter = () => Promise<string | null>;
+let tokenGetter: TokenGetter | null = null;
+
+// ClerkAuthProvider registra o getToken() dele aqui, e toda request sai com o token.
+export function setTokenGetter(getter: TokenGetter | null) {
+  tokenGetter = getter;
+}
+
 async function request<T>(method: string, path: string, body?: JsonBody): Promise<T> {
-  // Auth rides the httpOnly session cookie automatically — never add auth headers here.
+  const headers: Record<string, string> = {};
+  if (body !== undefined) headers["Content-Type"] = "application/json";
+  if (tokenGetter) {
+    const token = await tokenGetter();
+    if (token) headers["Authorization"] = `Bearer ${token}`;
+  }
   const res = await fetch(`${BASE}${path}`, {
     method,
-    headers: body === undefined ? undefined : { "Content-Type": "application/json" },
+    headers,
     body: body === undefined ? undefined : JSON.stringify(body),
   });
 

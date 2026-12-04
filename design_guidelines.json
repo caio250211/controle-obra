@@ -1,0 +1,207 @@
+{
+  "theme": "dark",
+  "archetype": "THE PERFORMANCE PRO / ARCHITECTURAL INDUSTRIAL",
+  "brand_identity": {
+    "name": "ESTÚDIO • Gestão de Obra",
+    "logo_url": "https://customer-assets-39nsmqrw.emergentagent.net/job_bf4eacea-65fc-4d6d-b415-5a9e3c8e6b32/artifacts/e6fb5f542b633293_WhatsApp%20Image%202026-12-03%20at%2022.20.16.jpeg",
+    "concept": "Controle financeiro de obra de alta precisão. Estética arquitetônica brutalista-minimalista inspirada em concreto armado, preto titânio e toques de âmbar de segurança (#F59E0B). Feito para uso tático e rápido no canteiro de obras (mobile-first) e visão executiva em desktop."
+  },
+  "colors": {
+    "surfaces": [
+      {
+        "name": "page",
+        "kind": "solid",
+        "bg": "#0B0D11",
+        "on_bg": "#F3F4F6",
+        "on_bg_muted": "#9CA3AF",
+        "roles": {
+          "border": "#1F242D",
+          "link": "#FBBF24",
+          "error": "#EF4444",
+          "success": "#10B981",
+          "warning": "#F59E0B"
+        }
+      },
+      {
+        "name": "panel",
+        "kind": "solid",
+        "bg": "#12161E",
+        "on_bg": "#F9FAFB",
+        "on_bg_muted": "#9CA3AF",
+        "roles": {
+          "border": "#1E2430",
+          "highlight": "#F59E0B"
+        }
+      },
+      {
+        "name": "card_subtle",
+        "kind": "solid",
+        "bg": "#181D27",
+        "on_bg": "#F3F4F6",
+        "on_bg_muted": "#9CA3AF",
+        "roles": {
+          "border": "#28303F"
+        }
+      },
+      {
+        "name": "inverse",
+        "kind": "solid",
+        "bg": "#F3F4F6",
+        "on_bg": "#0B0D11",
+        "on_bg_muted": "#4B5563"
+      },
+      {
+        "name": "glass_header",
+        "kind": "glass",
+        "contrast_against": "#0B0D11",
+        "guarantee": "backdrop-blur-xl bg-[#0B0D11]/85 border-b border-[#1F242D]",
+        "on_bg": "#F9FAFB",
+        "on_bg_muted": "#9CA3AF"
+      },
+      {
+        "name": "auth_hero",
+        "kind": "image",
+        "contrast_against": "#0B0D11",
+        "guarantee": "bg-gradient-to-t from-[#0B0D11] via-[#0B0D11]/80 to-[#0B0D11]/40",
+        "on_bg": "#F9FAFB",
+        "on_bg_muted": "#D1D5DB"
+      },
+      {
+        "name": "badge_material",
+        "kind": "solid",
+        "bg": "#1E293B",
+        "on_bg": "#93C5FD",
+        "on_bg_muted": "#60A5FA"
+      },
+      {
+        "name": "badge_workers",
+        "kind": "solid",
+        "bg": "#2A1D15",
+        "on_bg": "#FDBA74",
+        "on_bg_muted": "#FB923C"
+      },
+      {
+        "name": "badge_lunch",
+        "kind": "solid",
+        "bg": "#14281E",
+        "on_bg": "#86EFAC",
+        "on_bg_muted": "#4ADE80"
+      },
+      {
+        "name": "badge_services",
+        "kind": "solid",
+        "bg": "#28172E",
+        "on_bg": "#E879F9",
+        "on_bg_muted": "#C084FC"
+      }
+    ],
+    "accent": "#F59E0B",
+    "on_accent": "#000000"
+  },
+  "typography": {
+    "font_heading": "'Manrope Variable', sans-serif",
+    "font_sans": "'IBM Plex Sans', sans-serif",
+    "font_mono": "'JetBrains Mono Variable', monospace",
+    "scale_px": {
+      "display": 48,
+      "h1": 36,
+      "h2": 28,
+      "h3": 20,
+      "body": 16,
+      "caption": 14
+    }
+  },
+  "entry_surfaces": {
+    "/": "dashboard executivo da obra com visão tática de KPIs, filtro por período, gráficos de categorias e barra de ações rápidas",
+    "/login": "split minimalista com painel arquitetônico escuro à esquerda e formulário de autenticação de alta precisão à direita",
+    "/register": "split com painel de marca ESTÚDIO à esquerda e formulário de criação de conta à direita"
+  },
+  "visual_enhancers": {
+    "border_style": "1px solid #1F242D com cantos ligeiramente arredondados (rounded-xl / rounded-2xl)",
+    "active_glow": "box-shadow: 0 0 20px -5px rgba(245, 158, 11, 0.25)",
+    "kpi_highlight": "detalhes e números em fonte mono com destaque em BRL (R$ xx.xxx,xx)",
+    "mobile_dock": "barra de navegação e ação rápida inferior (Bottom Action Bar) para acesso fácil a '+ Novo Lançamento'"
+  },
+  "category_definitions": {
+    "material": {
+      "label": "Gasto com Material",
+      "color": "#3B82F6",
+      "icon": "Package"
+    },
+    "funcionarios": {
+      "label": "Diárias & Funcionários",
+      "color": "#F97316",
+      "icon": "Users"
+    },
+    "almoco": {
+      "label": "Almoço & Alimentação",
+      "color": "#10B981",
+      "icon": "Utensils"
+    },
+    "mao_de_obra": {
+      "label": "Mão de Obra Especializada / Serviços",
+      "color": "#A855F7",
+      "icon": "Wrench"
+    },
+    "frete": {
+      "label": "Fretes, Caçamba & Gorjetas",
+      "color": "#EAB308",
+      "icon": "Truck"
+    },
+    "outros": {
+      "label": "Outros Custos",
+      "color": "#64748B",
+      "icon": "Layers"
+    }
+  },
+  "image_urls": [
+    {
+      "category": "branding_logo",
+      "description": "Logo oficial circular minimalista ESTÚDIO fornecido pelo cliente",
+      "image_url": "https://customer-assets-39nsmqrw.emergentagent.net/job_bf4eacea-65fc-4d6d-b415-5a9e3c8e6b32/artifacts/e6fb5f542b633293_WhatsApp%20Image%202026-12-03%20at%2022.20.16.jpeg",
+      "usage": "Header da aplicação, tela de login, splash screen e favicon/avatar"
+    },
+    {
+      "category": "auth_background",
+      "description": "Fotografia arquitetônica de concreto monumental e sombras estruturais",
+      "image_url": "https://images.unsplash.com/photo-1569258592171-357ea26da4df?crop=entropy&cs=srgb&fm=jpg&ixid=M3w4NjA3MDB8MHwxfHNlYXJjaHwxfHxtb2Rlcm4lMjBhcmNoaXRlY3R1cmUlMjBjb25zdHJ1Y3Rpb24lMjBzaXRlJTIwY29uY3JldGV8ZW58MHx8fHwxNzk2MzUwMTI0fDA&ixlib=rb-4.1.0&q=85",
+      "usage": "Painel de fundo lateral nas telas de Login / Registro"
+    },
+    {
+      "category": "site_photo",
+      "description": "Canteiro de obras em estrutura de concreto",
+      "image_url": "https://images.unsplash.com/photo-1712711649566-16c7cfcf341c?crop=entropy&cs=srgb&fm=jpg&ixid=M3w4NjA3MDB8MHwxfHNlYXJjaHwyfHxtb2Rlcm4lMjBhcmNoaXRlY3R1cmUlMjBjb25zdHJ1Y3Rpb24lMjBzaXRlJTIwY29uY3JldGV8ZW58MHx8fHwxNzk2MzUwMTI0fDA&ixlib=rb-4.1.0&q=85",
+      "usage": "Banner decorativo sutil do projeto da obra ativa"
+    }
+  ],
+  "grids": {
+    "dashboard_kpis": "grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4",
+    "dashboard_charts": "grid grid-cols-1 lg:grid-cols-12 gap-4 sm:gap-6",
+    "workers_cards": "grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-3 sm:gap-4",
+    "form_grid": "grid grid-cols-1 sm:grid-cols-2 gap-4"
+  },
+  "layouts": {
+    "app_shell": "min-h-screen bg-[#0B0D11] text-[#F3F4F6] flex flex-col font-sans selection:bg-[#F59E0B] selection:text-black",
+    "top_nav": "sticky top-0 z-40 w-full border-b border-[#1F242D] bg-[#0B0D11]/85 backdrop-blur-xl px-4 lg:px-8 py-3.5 flex items-center justify-between",
+    "container": "w-full max-w-7xl mx-auto px-3 sm:px-6 lg:px-8 py-6 space-y-6 sm:space-y-8 flex-1"
+  },
+  "motion": {
+    "card_hover": "transition-all duration-200 hover:-translate-y-0.5 hover:border-[#F59E0B]/40 hover:shadow-[0_8px_24px_-8px_rgba(245,158,11,0.15)]",
+    "button_press": "active:scale-[0.98] transition-transform duration-100",
+    "page_transition": "animate-in fade-in duration-200"
+  },
+  "accessibility": {
+    "contrast_standard": "Todos os pares de texto atendem 4.5:1 WCAG AA com superfícies sólidas #0B0D11, #12161E e #181D27.",
+    "numeric_readability": "Todos os valores monetários em R$ usam formatação brasileira (ex: R$ 1.250,00) e fonte tabular (font-mono) para alinhamento e leitura inequívoca.",
+    "testing_attributes": "Todos os botões, inputs, abas, cards e métricas possuem 'data-testid' descritivos em kebab-case."
+  },
+  "instructions_to_main_agent": [
+    "1. DADOS INICIAIS (SEEDING): Crie e execute um script seed.py com TODOS os lançamentos reais fornecidos no enunciado (compras de materiais como areia, cimento, tijolos, driwall, canos; pagamentos de diárias a Ziva, Fernando, Júnior, Marcelo, Landro, André Galvão, Ivanildo Sena; almoços diários; fretes/caçamba; serviço de gás do Júnior Gasista R$6.500 com sinal de R$2.000, etc., entre 06/10/2026 e 02/12/2026).",
+    "2. LOGO & BRANDING: Renderize a marca 'ESTÚDIO' no topo com o logo oficial circular fornecido e subtítulo 'Gestão de Obra'.",
+    "3. MOBILE FIRST: Como o dono da obra usará muito no celular, inclua botões grandes de toque, filtros horizontais com scroll suave e um botão flutuante/dock '+ Lançamento' no mobile.",
+    "4. DASHBOARD COMPLETO: Apresente: Total Geral Gasto (R$), Total por Categoria (Material, Funcionários, Almoço, Mão de Obra, Fretes/Outros), Gráfico Mensal de Gastos (Outubro, Novembro, Dezembro 2026 com Recharts), e Card de Resumo de Cada Funcionário com total recebido e quantidade de diárias pagas.",
+    "5. CRUD COMPLETO: Permitir adicionar novo lançamento, editar e excluir. Permitir também cadastrar e gerenciar funcionários.",
+    "6. FORMATOS BR: Moeda BRL (Intl.NumberFormat('pt-BR', { style: 'currency', currency: 'BRL' })), datas no formato DD/MM/AAAA.",
+    "7. TESTE E AUTENTICAÇÃO: Telas de login e registro claras e intuitivas, com persistência e feedback via Sonner."
+  ]
+}
