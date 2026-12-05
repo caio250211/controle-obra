@@ -4,13 +4,21 @@ App de controle financeiro de obra (PT-BR) para o dono acompanhar tudo que gasta
 material, diárias de funcionários, almoço/comida, mão de obra especializada, fretes/gorjetas e outros.
 
 ## Stack
-FastAPI + MongoDB (motor) no backend (`/app/backend`), Vite + React 19 + TS strict + Tailwind v4 + shadcn no frontend (`/app/frontend`). Auth = Emergent-managed Clerk (email + senha), rotas protegidas com `require_user`.
+FastAPI + MongoDB (motor) no backend (`/app/backend`), Vite + React 19 + TS strict + Tailwind v4 + shadcn no frontend (`/app/frontend`). Auth = **login único** (usuário/senha fixos no .env → JWT Bearer), rotas protegidas com `require_user` de `routers/auth.py`.
 
 ## Auth & acesso
-- Login obrigatório: telas `/sign-in` e `/sign-up` (Clerk). App escuro por padrão.
-- **Sem papéis**: os dados da obra são globais (qualquer usuário logado vê a mesma obra) — ferramenta pessoal de um dono. Não há ADMIN_EMAIL.
-- Todas as rotas `/api/lancamentos*`, `/api/funcionarios*`, `/api/resumo` exigem `Authorization: Bearer <token Clerk>` (frontend injeta via `setTokenGetter` em `src/lib/api.ts`, registrado pelo `TokenBridge` em `ClerkAuthProvider.tsx`).
-- `/api/clerk/config` e `/api/__clerk/*` são do clerk_router (não protegidas, por design).
+- Login obrigatório: tela `/login` (usuário `estudio23`, senha `1784`). Sem Google, sem cadastro, sem papéis. O usuário pediu explicitamente — Clerk foi removido.
+- Token JWT HS256 (30 dias) salvo em `localStorage["obra_token"]`; `AuthProvider` valida via `GET /api/auth/me` no load; botão "sair" no header limpa o token.
+- Todas as rotas `/api/lancamentos*`, `/api/funcionarios*`, `/api/resumo`, `/api/upload` exigem `Authorization: Bearer <token>` (injetado por `setTokenGetter` em `src/lib/api.ts`). Públicas: `/api/auth/login`, `/api/arquivos/{nome}` (nome uuid hex não-adivinhável).
+
+## Foto da nota
+- `POST /api/upload` (multipart, campo `foto`; jpg/jpeg/png/webp/heic; máx 6 MB; 400 caso contrário) → `{url: "/api/arquivos/<uuid>.<ext>"}`; arquivos em `backend/uploads/` (disco do pod).
+- Lançamento tem `foto_url` opcional; diálogo de lançamento tem "Adicionar foto" + preview + remover; lista mostra miniatura clicável.
+
+## Editar funcionário (sincronizado)
+- `PUT /api/funcionarios/{id} {nome}` renomeia e propaga o nome novo para todos os lançamentos (`update_many`). **409** se o nome novo já existe no cadastro OU no histórico de lançamentos (impede mesclar históricos de duas pessoas — bug real corrigido em 05/12).
+- Diálogo "Editar funcionário" (lápis no card): campo nome + lista de pagamentos dele, cada um com lápis que abre o `LancamentoDialog` (valor/data/categoria/descrição/foto); salvar invalida `lancamentos`, `resumo`, `funcionarios` → card, dashboard e totais por categoria/mês atualizam juntos.
+- Total do card/dashboard por funcionário = **todos** os lançamentos com aquele `funcionario` (qualquer categoria, ex.: almoço da Ziva conta).
 
 ## Modelo de dados
 - `lancamentos`: `{ id (uuid str), data ("AAAA-MM-DD" str — evita armadilha de datetime naive), categoria, descricao, valor (float > 0), funcionario (str|null), criado_em (datetime aware UTC) }`
@@ -45,5 +53,6 @@ Observações de interpretação da lista do dono:
 Dark brutalista-arquitetônico: fundo #0B0D11, painéis #12161E/#181D27, bordas #1F242D, âmbar #F59E0B como primária; fontes Manrope (heading), IBM Plex Sans (texto), JetBrains Mono (valores); moeda sempre `Intl pt-BR BRL` e datas DD/MM/AAAA; data-testids kebab-case em tudo.
 
 ## Testes
-- Token/ticket de teste: `cd /app/backend && python tests/make_clerk_token.py` → `/tmp/clerk_token.txt` (Bearer p/ curl) e `/tmp/clerk_ticket.txt` (abrir `<preview>/sign-in?__clerk_ticket=<ticket>`).
-- Smoke validado em 04/12/2026 via URL pública: 401 sem token; resumo/CRUD 200/201/204; 422 em categoria inválida e valor ≤ 0; UI: login por ticket, dashboard, filtro Frete (3 linhas), criar+excluir via UI, 7 cards de funcionários.
+- Login de teste: ver memory/test_credentials.md (estudio23 / 1784).
+- **Dados reais do usuário em uso**: além do seed, o dono já lançou entradas próprias (ex.: "pagamento caio" R$50, "serviço de drywall 20.000" Ziva R$2.000, "pagamento da semana Marcelo" R$1.750, funcionário Caio). NÃO apagar/alterar dados que não sejam TEST_*. Testes devem criar itens com prefixo `TEST_` e removê-los; não renomear funcionários reais.
+- Imagem de teste para upload: `/app/tests/test-results/nota.png`.

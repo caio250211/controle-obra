@@ -21,7 +21,7 @@ type JsonBody = unknown;
 type TokenGetter = () => Promise<string | null>;
 let tokenGetter: TokenGetter | null = null;
 
-// ClerkAuthProvider registra o getToken() dele aqui, e toda request sai com o token.
+// AuthProvider registra aqui o leitor do token do login único; toda request sai com Bearer.
 export function setTokenGetter(getter: TokenGetter | null) {
   tokenGetter = getter;
 }
@@ -57,3 +57,20 @@ export const apiPut = <T>(path: string, body?: JsonBody) => request<T>("PUT", pa
 export const apiPatch = <T>(path: string, body?: JsonBody) =>
   request<T>("PATCH", path, body ?? null);
 export const apiDelete = <T>(path: string) => request<T>("DELETE", path);
+
+// Upload multipart (ex.: foto da nota) — o token do login único vai no header.
+export async function apiUpload<T>(path: string, file: File): Promise<T> {
+  const headers: Record<string, string> = {};
+  if (tokenGetter) {
+    const token = await tokenGetter();
+    if (token) headers["Authorization"] = `Bearer ${token}`;
+  }
+  const form = new FormData();
+  form.append("foto", file);
+  const res = await fetch(`${BASE}${path}`, { method: "POST", headers, body: form });
+  if (!res.ok) {
+    const errBody = await res.json().catch(() => null);
+    throw new ApiError(res.status, errBody);
+  }
+  return (await res.json()) as T;
+}

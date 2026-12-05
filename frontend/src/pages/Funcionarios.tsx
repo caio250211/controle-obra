@@ -2,10 +2,12 @@ import { useState } from "react";
 import type { FormEvent } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
-import { Plus, Trash2, UserRound } from "lucide-react";
-import { apiDelete, apiGet, apiPost } from "@/lib/api";
-import { fmtBRL } from "@/lib/format";
-import type { Funcionario, Resumo } from "@/lib/types";
+import { Pencil, Plus, Trash2, UserRound } from "lucide-react";
+import { apiDelete, apiGet, apiPost, apiPut } from "@/lib/api";
+import { fmtBRL, fmtData } from "@/lib/format";
+import type { Funcionario, Lancamento, Resumo } from "@/lib/types";
+import CategoryBadge from "@/components/CategoryBadge";
+import LancamentoDialog from "@/components/LancamentoDialog";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import {
@@ -23,6 +25,9 @@ export default function Funcionarios() {
   const queryClient = useQueryClient();
   const [dialogOpen, setDialogOpen] = useState(false);
   const [nome, setNome] = useState("");
+  const [emEdicao, setEmEdicao] = useState<Funcionario | null>(null);
+  const [novoNome, setNovoNome] = useState("");
+  const [lancamentoEmEdicao, setLancamentoEmEdicao] = useState<Lancamento | null>(null);
 
   const funcionarios = useQuery({
     queryKey: ["funcionarios"],
@@ -56,6 +61,35 @@ export default function Funcionarios() {
     },
     onError: () => toast.error("Não foi possível remover"),
   });
+
+  const renomear = useMutation({
+    mutationFn: ({ id, nome: novo }: { id: string; nome: string }) =>
+      apiPut<Funcionario>(`/funcionarios/${id}`, { nome: novo }),
+    onSuccess: (atualizado) => {
+      // sincroniza cadastro, totais e o histórico de pagamentos com o nome novo
+      queryClient.invalidateQueries({ queryKey: ["funcionarios"] });
+      queryClient.invalidateQueries({ queryKey: ["resumo"] });
+      queryClient.invalidateQueries({ queryKey: ["lancamentos"] });
+      toast.success("Funcionário atualizado — pagamentos e totais sincronizados");
+      setEmEdicao(atualizado);
+      setNovoNome(atualizado.nome);
+    },
+    onError: (erro) => {
+      const status = (erro as { status?: number }).status;
+      toast.error(status === 409 ? "Já existe um funcionário com esse nome" : "Não foi possível salvar");
+    },
+  });
+
+  // Pagamentos (lançamentos) do funcionário em edição — refaz a busca a cada mudança
+  const pagamentos = useQuery({
+    queryKey: ["lancamentos", { funcionario: emEdicao?.nome }],
+    queryFn: () =>
+      apiGet<Lancamento[]>(
+        `/lancamentos?funcionario=${encodeURIComponent(emEdicao?.nome ?? "")}&limit=200`,
+      ),
+    enabled: Boolean(emEdicao),
+  });
+  const totalPagamentos = (pagamentos.data ?? []).reduce((acc, l) => acc + l.valor, 0);
 
   function submeter(e: FormEvent) {
     e.preventDefault();
@@ -123,17 +157,32 @@ export default function Funcionarios() {
                     </p>
                   </div>
                 </div>
-                <Button
-                  variant="ghost"
-                  size="icon-sm"
-                  onClick={() => excluir.mutate(f.id)}
-                  aria-label={`Remover ${f.nome}`}
-                  data-testid={`funcionario-excluir-${f.id}`}
-                  className="text-muted-foreground hover:text-destructive"
-                  disabled={excluir.isPending}
-                >
-                  <Trash2 className="size-4" />
-                </Button>
+                <div className="flex shrink-0 flex-col gap-1">
+                  <Button
+                    variant="ghost"
+                    size="icon-sm"
+                    onClick={() => {
+                      setEmEdicao(f);
+                      setNovoNome(f.nome);
+                    }}
+                    aria-label={`Editar ${f.nome}`}
+                    data-testid={`funcionario-editar-${f.id}`}
+                    className="text-muted-foreground hover:text-foreground"
+                  >
+                    <Pencil className="size-4" />
+                  </Button>
+                  <Button
+                    variant="ghost"
+                    size="icon-sm"
+                    onClick={() => excluir.mutate(f.id)}
+                    aria-label={`Remover ${f.nome}`}
+                    data-testid={`funcionario-excluir-${f.id}`}
+                    className="text-muted-foreground hover:text-destructive"
+                    disabled={excluir.isPending}
+                  >
+                    <Trash2 className="size-4" />
+                  </Button>
+                </div>
               </CardContent>
             </Card>
           );
@@ -173,6 +222,108 @@ export default function Funcionarios() {
           </form>
         </DialogContent>
       </Dialog>
+
+      {/* Editar funcionário: nome (propaga para os pagamentos) + lista para editar valores */}
+      <Dialog
+        open={Boolean(emEdicao)}
+        onOpenChange={(open) => {
+          if (!open) setEmEdicao(null);
+        }}
+      >
+        <DialogContent className="sm:max-w-lg" data-testid="funcionario-editar-dialog">
+          <DialogHeader>
+            <DialogTitle>Editar funcionário</DialogTitle>
+            <DialogDescription>
+              O nome novo vale também para os pagamentos já lançados — tudo sincronizado.
+            </DialogDescription>
+          </DialogHeader>
+
+          <div className="space-y-2">
+            <Label htmlFor="funcionario-editar-nome">Nome</Label>
+            <div className="flex gap-2">
+              <Input
+                id="funcionario-editar-nome"
+                data-testid="funcionario-editar-nome-input"
+                value={novoNome}
+                onChange={(e) => setNovoNome(e.target.value)}
+              />
+              <Button
+                onClick={() => {
+                  if (!emEdicao) return;
+                  if (!novoNome.trim()) {
+                    toast.error("Informe o nome");
+                    return;
+                  }
+                  renomear.mutate({ id: emEdicao.id, nome: novoNome.trim() });
+                }}
+                disabled={renomear.isPending || novoNome.trim() === emEdicao?.nome}
+                data-testid="funcionario-editar-salvar-button"
+              >
+                {renomear.isPending ? "Salvando…" : "Salvar nome"}
+              </Button>
+            </div>
+          </div>
+
+          <div className="space-y-2">
+            <Label>
+              Pagamentos ({pagamentos.data?.length ?? 0}) · {fmtBRL(totalPagamentos)}
+            </Label>
+            <div className="max-h-64 divide-y divide-[#1F242D] overflow-y-auto rounded-xl border border-[#1F242D]">
+              {pagamentos.isPending && (
+                <div className="p-4">
+                  <div className="h-8 animate-pulse rounded-lg bg-secondary/60" />
+                </div>
+              )}
+              {!pagamentos.isPending && (pagamentos.data ?? []).length === 0 && (
+                <p className="p-4 text-center text-sm text-muted-foreground" data-testid="pagamentos-vazio">
+                  Nenhum pagamento lançado para este funcionário
+                </p>
+              )}
+              {(pagamentos.data ?? []).map((l) => (
+                <div
+                  key={l.id}
+                  data-testid="pagamento-linha"
+                  className="flex items-center justify-between gap-3 px-3 py-2.5"
+                >
+                  <div className="min-w-0 space-y-1">
+                    <p className="truncate text-sm font-medium">{l.descricao}</p>
+                    <div className="flex items-center gap-2 text-[11px] text-muted-foreground">
+                      <span className="font-mono">{fmtData(l.data)}</span>
+                      <CategoryBadge categoria={l.categoria} curto />
+                    </div>
+                  </div>
+                  <div className="flex shrink-0 items-center gap-1">
+                    <p className="font-mono text-sm font-bold">{fmtBRL(l.valor)}</p>
+                    <Button
+                      variant="ghost"
+                      size="icon-sm"
+                      onClick={() => setLancamentoEmEdicao(l)}
+                      aria-label={`Editar pagamento ${l.descricao}`}
+                      data-testid={`pagamento-editar-${l.id}`}
+                      className="text-muted-foreground hover:text-foreground"
+                    >
+                      <Pencil className="size-4" />
+                    </Button>
+                  </div>
+                </div>
+              ))}
+            </div>
+            <p className="text-[11px] text-muted-foreground">
+              Toque no lápis para editar valor, data, descrição ou categoria do pagamento —
+              os totais de categoria, mês e funcionário atualizam na hora.
+            </p>
+          </div>
+        </DialogContent>
+      </Dialog>
+
+      {/* Edição de um pagamento — reaproveita o diálogo de lançamentos; salvar sincroniza tudo */}
+      <LancamentoDialog
+        open={Boolean(lancamentoEmEdicao)}
+        onOpenChange={(open) => {
+          if (!open) setLancamentoEmEdicao(null);
+        }}
+        initial={lancamentoEmEdicao}
+      />
     </div>
   );
 }

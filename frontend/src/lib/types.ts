@@ -15,6 +15,7 @@ export interface Lancamento {
   descricao: string;
   valor: number;
   funcionario: string | null;
+  foto_url: string | null;
   criado_em: string;
 }
 
@@ -24,6 +25,7 @@ export interface LancamentoInput {
   descricao: string;
   valor: number;
   funcionario?: string | null;
+  foto_url?: string | null;
 }
 
 export interface Funcionario {

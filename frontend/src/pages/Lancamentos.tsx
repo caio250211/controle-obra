@@ -218,6 +218,17 @@ export default function Lancamentos() {
               data-testid="lancamento-linha"
               className="flex items-center justify-between gap-3 px-4 py-3 transition-colors hover:bg-secondary/40"
             >
+              <div className="flex min-w-0 items-center gap-3">
+              {l.foto_url && (
+                <a href={l.foto_url} target="_blank" rel="noreferrer" className="shrink-0">
+                  <img
+                    src={l.foto_url}
+                    alt="Foto da nota"
+                    className="size-10 rounded-lg border border-[#1F242D] object-cover"
+                    data-testid="lancamento-foto-thumb"
+                  />
+                </a>
+              )}
               <div className="min-w-0 space-y-1">
                 <p className="truncate text-sm font-medium">{l.descricao}</p>
                 <div className="flex flex-wrap items-center gap-2 text-[11px] text-muted-foreground">
@@ -225,6 +236,7 @@ export default function Lancamentos() {
                   <CategoryBadge categoria={l.categoria} curto />
                   {l.funcionario && <span>· {l.funcionario}</span>}
                 </div>
+              </div>
               </div>
               <div className="flex shrink-0 items-center gap-1">
                 <p className="mr-1 font-mono text-sm font-bold">{fmtBRL(l.valor)}</p>

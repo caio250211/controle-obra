@@ -8,7 +8,7 @@ from typing import List, Optional
 from fastapi import APIRouter, Depends, HTTPException, Query
 from pymongo import ASCENDING, DESCENDING, ReturnDocument
 
-from clerk_auth import require_user
+from routers.auth import require_user
 from lib.db import db
 from models.obra import (
     Funcionario,
@@ -90,6 +90,27 @@ async def create_funcionario(input: FuncionarioCreate):
     return funcionario
 
 
+@router.put("/funcionarios/{id}", response_model=Funcionario)
+async def update_funcionario(id: str, input: FuncionarioCreate):
+    """Renomeia o funcionário e propaga o nome novo para os lançamentos dele (tudo sincronizado)."""
+    atual = await db.funcionarios.find_one({"id": id})
+    if not atual:
+        raise HTTPException(status_code=404, detail="Funcionário não encontrado")
+    novo_nome = input.nome.strip()
+    if novo_nome != atual["nome"]:
+        # bloqueia nomes já usados no cadastro OU no histórico de pagamentos — senão o renome
+        # mistura o histórico de duas pessoas e não dá para desfazer
+        if await db.funcionarios.find_one({"nome": novo_nome}) or await db.lancamentos.find_one(
+            {"funcionario": novo_nome}
+        ):
+            raise HTTPException(status_code=409, detail="Já existe um funcionário com esse nome")
+        await db.funcionarios.update_one({"id": id}, {"$set": {"nome": novo_nome}})
+        # o histórico de pagamentos segue o nome novo — totais nunca se dividem
+        await db.lancamentos.update_many({"funcionario": atual["nome"]}, {"$set": {"funcionario": novo_nome}})
+    atualizado = await db.funcionarios.find_one({"id": id})
+    return Funcionario(**atualizado)
+
+
 @router.delete("/funcionarios/{id}", status_code=204)
 async def delete_funcionario(id: str):
     if (await db.funcionarios.delete_one({"id": id})).deleted_count == 0:
@@ -103,7 +124,7 @@ async def get_resumo():
     ).to_list(20)
     totais_funcionario = await db.lancamentos.aggregate(
         [
-            {"$match": {"categoria": "funcionarios", "funcionario": {"$nin": [None, ""]}}},
+            {"$match": {"funcionario": {"$nin": [None, ""]}}},
             {
                 "$group": {
                     "_id": "$funcionario",

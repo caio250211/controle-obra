@@ -54,18 +54,29 @@ def _valida_funcionario(v: Optional[str]) -> Optional[str]:
     return v.strip() or None
 
 
+def _valida_foto(v: Optional[str]) -> Optional[str]:
+    if v is None:
+        return None
+    v = v.strip()
+    if len(v) > 500:
+        raise ValueError("url da foto muito longa")
+    return v or None
+
+
 class LancamentoBase(BaseModel):
     data: str
     categoria: str
     descricao: str
     valor: float
     funcionario: Optional[str] = None
+    foto_url: Optional[str] = None
 
     _data = field_validator("data")(classmethod(lambda cls, v: _valida_data(v)))
     _categoria = field_validator("categoria")(classmethod(lambda cls, v: _valida_categoria(v)))
     _descricao = field_validator("descricao")(classmethod(lambda cls, v: _valida_descricao(v)))
     _valor = field_validator("valor")(classmethod(lambda cls, v: _valida_valor(v)))
     _funcionario = field_validator("funcionario")(classmethod(lambda cls, v: _valida_funcionario(v)))
+    _foto = field_validator("foto_url")(classmethod(lambda cls, v: _valida_foto(v)))
 
 
 class LancamentoCreate(LancamentoBase):
@@ -78,12 +89,14 @@ class LancamentoUpdate(BaseModel):
     descricao: Optional[str] = None
     valor: Optional[float] = None
     funcionario: Optional[str] = None
+    foto_url: Optional[str] = None
 
     _data = field_validator("data")(classmethod(lambda cls, v: _valida_data(v)))
     _categoria = field_validator("categoria")(classmethod(lambda cls, v: _valida_categoria(v)))
     _descricao = field_validator("descricao")(classmethod(lambda cls, v: _valida_descricao(v)))
     _valor = field_validator("valor")(classmethod(lambda cls, v: _valida_valor(v)))
     _funcionario = field_validator("funcionario")(classmethod(lambda cls, v: _valida_funcionario(v)))
+    _foto = field_validator("foto_url")(classmethod(lambda cls, v: _valida_foto(v)))
 
 
 class Lancamento(LancamentoBase):

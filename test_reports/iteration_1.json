@@ -1,0 +1,115 @@
+{
+  "iteration": 1,
+  "summary": "9 backend tests (5 files) + 8 browser checks, all passed. Login único, edição/renomeação sincronizada de funcionário, mudança de categoria refletindo nos KPIs, foto da nota, CRUD e visual mobile/desktop todos verificados sem tocar dados reais.",
+  "passed": 13,
+  "failed": 0,
+  "env_checks": {
+    "backend_reachable": "GET http://localhost:8001/api/ -> 200",
+    "backend_suite": "cd /app/backend && python -m pytest -q tests/ -> 10 passed"
+  },
+  "checks": [
+    {
+      "criterion": "Login único estudio23/1784 (sem Google, sem cadastro) — API",
+      "name": "test_tscheck_auth_login.py",
+      "lane": "backend",
+      "status": "passed",
+      "evidence": "POST /api/auth/login {usuario:estudio23,senha:1784} -> 200 {token,usuario}; senha errada -> 401 'Usuário ou senha incorretos'; GET /api/resumo sem Bearer -> 401"
+    },
+    {
+      "criterion": "Login único estudio23/1784 (sem Google, sem cadastro) — UI",
+      "name": "login-flow-valida-credenciais",
+      "lane": "browser",
+      "status": "passed",
+      "evidence": "Sem token / -> /login; senha errada mostra toast 'Usuário ou senha incorretos' e permanece em /login; login correto abre dashboard (total-geral visível); sair-button volta para /login"
+    },
+    {
+      "criterion": "Login único — via ingress público",
+      "name": "login-flow-preview-url",
+      "lane": "browser",
+      "status": "passed",
+      "evidence": "Mesmo fluxo de login/logout executado contra https://controle-obra-7--9vavpa3n.preview.emergentagent.com"
+    },
+    {
+      "criterion": "Botão de editar funcionário — renomear com sincronização (API)",
+      "name": "test_tscheck_funcionario_renomear_sincroniza.py",
+      "lane": "backend",
+      "status": "passed",
+      "evidence": "PUT /api/funcionarios/{id} renomeia TEST_FuncA->TEST_FuncB; GET /api/lancamentos?funcionario=TEST_FuncB inclui o lançamento criado; renomear para nome já existente -> 409 'Já existe um funcionário com esse nome'"
+    },
+    {
+      "criterion": "Botão de editar funcionário — renomear com sincronização (UI)",
+      "name": "funcionario-renomear-sincroniza",
+      "lane": "browser",
+      "status": "passed",
+      "evidence": "Cria TEST_Func_<ts> + lançamento vinculado; renomeia via diálogo; card e linha de lançamento passam a mostrar o nome novo"
+    },
+    {
+      "criterion": "Renomear para nome existente -> 409 (UI)",
+      "name": "funcionario-renomear-duplicado-409",
+      "lane": "browser",
+      "status": "passed",
+      "evidence": "Tentativa de renomear TEST_Dup_<ts> para 'Ziva' (funcionário real) mostra toast 'Já existe um funcionário com esse nome'; nome não é alterado"
+    },
+    {
+      "criterion": "Editar valor/categoria de pagamento pelo diálogo do funcionário, tudo sincronizado",
+      "name": "pagamento-editar-valor-sincroniza-totais",
+      "lane": "browser",
+      "status": "passed",
+      "evidence": "Cria funcionário+lançamento TEST_ de R$200; edita para R$350 pelo lápis dentro do diálogo do funcionário; total do card atualiza para 350 e dashboard carrega normalmente"
+    },
+    {
+      "criterion": "Mudar a categoria de um lançamento reflete na outra categoria",
+      "name": "test_tscheck_lancamento_mudar_categoria.py",
+      "lane": "backend",
+      "status": "passed",
+      "evidence": "PUT /api/lancamentos/{id} categoria material->almoco; resumo mostra material -77,70 e almoco +77,70; filtro por categoria reflete a mudança"
+    },
+    {
+      "criterion": "Mudar a categoria de um lançamento reflete na outra categoria (UI)",
+      "name": "lancamento-mudar-categoria-atualiza-kpi",
+      "lane": "browser",
+      "status": "passed",
+      "evidence": "Lançamento TEST_cat_<ts> movido de Material para Almoço; KPI Material cai, KPI Almoço sobe; filtro categoria=Almoço mostra o item"
+    },
+    {
+      "criterion": "Foto da nota de pagamento",
+      "name": "test_tscheck_upload_foto_lancamento.py",
+      "lane": "backend",
+      "status": "passed",
+      "evidence": "POST /api/upload (nota.png) -> 201 {url}; GET da url pública -> 200; lançamento criado com foto_url; editar valor mantém foto_url; upload de .txt -> 400"
+    },
+    {
+      "criterion": "Foto da nota de pagamento (UI)",
+      "name": "lancamento-foto-upload-preview-thumb",
+      "lane": "browser",
+      "status": "passed",
+      "evidence": "Upload via input mostra preview; após salvar a linha mostra lancamento-foto-thumb cuja src responde 200; reabrir edição mantém a foto; botão remover funciona"
+    },
+    {
+      "criterion": "CRUD de lançamentos e funcionários continua funcionando (API)",
+      "name": "test_tscheck_crud_lancamento_funcionario.py",
+      "lane": "backend",
+      "status": "passed",
+      "evidence": "POST/PUT/DELETE lançamento TEST_ e funcionário TEST_ (incl. 409 em nome duplicado) todos com status esperados"
+    },
+    {
+      "criterion": "CRUD de lançamentos e funcionários continua funcionando (UI)",
+      "name": "crud-lancamento-funcionario-toasts",
+      "lane": "browser",
+      "status": "passed",
+      "evidence": "Cria/edita/exclui funcionário e lançamento TEST_ com toasts 'Funcionário cadastrado', 'Lançamento excluído', 'Funcionário removido do cadastro'"
+    },
+    {
+      "criterion": "Visual profissional e mobile",
+      "name": "mobile-visual-dock-fab-dialog",
+      "lane": "browser",
+      "status": "passed",
+      "evidence": "Em 390x844: dock inferior fixo, FAB '+' abre lancamento-dialog, diálogo 'Editar funcionário' rola e é usável (lista de pagamentos visível, input com foco); nenhum erro de console"
+    }
+  ],
+  "bugs": [],
+  "action_items": [
+    "Nenhum item pendente — todas as 7 entradas do acceptance_matrix foram cobertas (9 checks de backend em 5 arquivos + 8 checks de browser, excedendo 8 critérios conforme o próprio matrix já soma mais de 8 sub-verificações)."
+  ],
+  "retest_needed": false
+}

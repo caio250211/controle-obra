@@ -1,7 +1,7 @@
 import { useState } from "react";
-import { Link, Outlet, useLocation } from "react-router-dom";
-import { Show, UserButton } from "@clerk/react";
-import { LayoutDashboard, Plus, ReceiptText, Users } from "lucide-react";
+import { Link, Outlet, useLocation, useNavigate } from "react-router-dom";
+import { LayoutDashboard, LogOut, Plus, ReceiptText, Users } from "lucide-react";
+import { useAuth } from "@/components/auth/AuthProvider";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 import LancamentoDialog from "@/components/LancamentoDialog";
@@ -17,7 +17,14 @@ const NAV = [
 
 export default function AppShell() {
   const location = useLocation();
+  const navigate = useNavigate();
+  const { usuario, sair } = useAuth();
   const [novoOpen, setNovoOpen] = useState(false);
+
+  const sairDaConta = () => {
+    sair();
+    navigate("/login", { replace: true });
+  };
 
   const ativo = (to: string) =>
     to === "/" ? location.pathname === "/" : location.pathname.startsWith(to);
@@ -73,9 +80,10 @@ export default function AppShell() {
               <Plus className="size-4" />
               Novo lançamento
             </Button>
-            <Show when="signed-in">
-              <UserButton />
-            </Show>
+            <Button variant="outline" size="sm" onClick={sairDaConta} data-testid="sair-button">
+              <LogOut className="size-4" />
+              <span className="hidden sm:inline">{usuario ?? "Sair"}</span>
+            </Button>
           </div>
         </div>
       </header>

@@ -45,3 +45,19 @@ async def aclient():
 
 
 # --- app-specific fixtures below this line ---
+
+
+@pytest.fixture(scope="session")
+def auth_token() -> str:
+    r = httpx.post(api_url("/auth/login"), json={"usuario": "estudio23", "senha": "1784"}, timeout=30)
+    r.raise_for_status()
+    return r.json()["token"]
+
+
+@pytest.fixture
+def auth_client(auth_token):
+    """Sync httpx client rooted at /api with the fixed-login Bearer token attached."""
+    with httpx.Client(
+        base_url=API_URL, timeout=30.0, headers={"Authorization": f"Bearer {auth_token}"}
+    ) as c:
+        yield c

@@ -1,8 +1,9 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import type { FormEvent } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
-import { apiGet, apiPost, apiPut } from "@/lib/api";
+import { ImagePlus, X } from "lucide-react";
+import { apiGet, apiPost, apiPut, apiUpload } from "@/lib/api";
 import { hojeISO } from "@/lib/format";
 import { CATEGORIAS, ORDEM_CATEGORIAS } from "@/lib/types";
 import type { CategoriaKey, Funcionario, Lancamento, LancamentoInput } from "@/lib/types";
@@ -41,6 +42,17 @@ export default function LancamentoDialog({ open, onOpenChange, initial = null }:
   const [categoria, setCategoria] = useState<CategoriaKey>("material");
   const [descricao, setDescricao] = useState("");
   const [funcionario, setFuncionario] = useState("");
+  const [fotoUrl, setFotoUrl] = useState<string | null>(null);
+  const fileRef = useRef<HTMLInputElement>(null);
+
+  const uploadFoto = useMutation({
+    mutationFn: (file: File) => apiUpload<{ url: string }>("/upload", file),
+    onSuccess: (r) => {
+      setFotoUrl(r.url);
+      toast.success("Foto da nota anexada");
+    },
+    onError: () => toast.error("Não foi possível anexar a foto. Tente de novo."),
+  });
 
   useEffect(() => {
     if (!open) return;
@@ -50,12 +62,14 @@ export default function LancamentoDialog({ open, onOpenChange, initial = null }:
       setCategoria(initial.categoria);
       setDescricao(initial.descricao);
       setFuncionario(initial.funcionario ?? "");
+      setFotoUrl(initial.foto_url ?? null);
     } else {
       setValor("");
       setData(hojeISO());
       setCategoria("material");
       setDescricao("");
       setFuncionario("");
+      setFotoUrl(null);
     }
   }, [open, initial]);
 
@@ -94,6 +108,7 @@ export default function LancamentoDialog({ open, onOpenChange, initial = null }:
       descricao: descricao.trim(),
       valor: valorNum,
       funcionario: funcionario.trim() || null,
+      foto_url: fotoUrl,
     });
   }
 
@@ -173,6 +188,59 @@ export default function LancamentoDialog({ open, onOpenChange, initial = null }:
                 <option key={f.id} value={f.nome} />
               ))}
             </datalist>
+          </div>
+          <div className="space-y-2 sm:col-span-2">
+            <Label>Foto da nota (opcional)</Label>
+            <div className="flex items-center gap-3">
+              <input
+                ref={fileRef}
+                type="file"
+                accept="image/*"
+                className="hidden"
+                onChange={(e) => {
+                  const arquivo = e.target.files?.[0];
+                  e.target.value = "";
+                  if (!arquivo) return;
+                  if (arquivo.size > 6 * 1024 * 1024) {
+                    toast.error("Foto muito grande (máximo 6 MB)");
+                    return;
+                  }
+                  uploadFoto.mutate(arquivo);
+                }}
+                data-testid="lancamento-foto-input"
+              />
+              <Button
+                type="button"
+                variant="outline"
+                onClick={() => fileRef.current?.click()}
+                disabled={uploadFoto.isPending}
+                data-testid="lancamento-foto-button"
+              >
+                <ImagePlus className="size-4" />
+                {uploadFoto.isPending ? "Anexando…" : "Adicionar foto"}
+              </Button>
+              {fotoUrl && (
+                <div className="relative">
+                  <img
+                    src={fotoUrl}
+                    alt="Foto da nota"
+                    className="size-16 rounded-lg border border-[#1F242D] object-cover"
+                    data-testid="lancamento-foto-preview"
+                  />
+                  <Button
+                    type="button"
+                    variant="destructive"
+                    size="icon-xs"
+                    onClick={() => setFotoUrl(null)}
+                    aria-label="Remover foto"
+                    data-testid="lancamento-foto-remover-button"
+                    className="absolute -right-2 -top-2"
+                  >
+                    <X className="size-3" />
+                  </Button>
+                </div>
+              )}
+            </div>
           </div>
           <DialogFooter className="gap-2 sm:col-span-2">
             <Button
